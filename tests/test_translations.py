@@ -592,6 +592,32 @@ class CopilotBatchTests(unittest.TestCase):
 
 
 class CommandLineTests(unittest.TestCase):
+    def test_chapter_export_keeps_old_release_and_publishes_manifest_last(self):
+        book = workflow.read_json(ROOT / "public/data/book.json")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = workflow.export_chapters(book, root)
+            for expected, metadata in zip(book["chapters"], first["chapters"]):
+                payload = workflow.read_json(root / metadata["url"])
+                self.assertEqual(payload["chapter"], expected)
+            changed = copy.deepcopy(book)
+            changed["chapters"][0]["paragraphs"][0]["sentences"][0]["en"] = "Revised English."
+            original_write = workflow.write_json
+
+            def fail_chapter(path, *args, **kwargs):
+                if path.name == "ch01.json":
+                    raise OSError("Storage unavailable")
+                return original_write(path, *args, **kwargs)
+
+            with patch.object(workflow, "write_json", side_effect=fail_chapter):
+                with self.assertRaises(OSError):
+                    workflow.export_chapters(changed, root)
+            self.assertEqual(workflow.read_json(root / "manifest.json"), first)
+            second = workflow.export_chapters(changed, root)
+            self.assertNotEqual(first["release"], second["release"])
+            for metadata in first["chapters"]:
+                self.assertTrue((root / metadata["url"]).exists())
+
     def test_real_source_file_batch_receive_review_and_export(self):
         sample = json.loads((ROOT / "public/data/demo.json").read_text())
         sentence = sample["paragraphs"][0]["sentences"][0]

@@ -207,7 +207,7 @@ def main(argv=None):
     unknown_usage = 0
     started = time.monotonic()
     export_command = (f"python3 scripts/translations.py --db {shlex.quote(str(args.db.resolve()))}"
-                      " export --include-drafts")
+                      " export --include-drafts --chapters-dir public/data")
     try:
         db = workflow.connect(args.db.resolve())
         log(f"Run limit: {batch_limit} batches, each at most {args.paragraphs} paragraphs / "
@@ -294,7 +294,9 @@ def main(argv=None):
             log(f"Normalized response saved: {output}")
             log(f"Accepted {result['drafted']} units as drafts; no independent review recorded.")
             if args.publish:
-                workflow.write_json(workflow.PUBLIC / "data/book.json", workflow.export_book(db, include_drafts=True), replace=True)
+                book = workflow.export_book(db, include_drafts=True)
+                workflow.write_json(workflow.PUBLIC / "data/book.json", book, replace=True)
+                workflow.export_chapters(book, workflow.PUBLIC / "data")
                 record["published"] = True
                 log(f"Published: {location}. Reload or open {link}")
             else:

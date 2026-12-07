@@ -14,14 +14,12 @@ Other books are a future direction, not implemented multi-book support.
   inline bilingual cards, and vocabulary with original passage context.
 - Versioned SQLite preparation ledger and resumable, multi-batch Copilot CLI
   translation launcher.
-- English preparation is ongoing. Snapshot on **2026-11-25**: 300 published
-  draft units; Chapter I complete (222 units), Chapter II partially translated
-  (78 of 128 units, covering 31 of 62 paragraphs).
+- English draft preparation completed on **2026-11-28**: all 12,090 units
+  published, with no queued or failed batches remaining at completion.
 - Drafts are available for casual spot-checking; they have not received
   independent linguistic review. Automated tests verify structure and workflow,
   not translation quality.
-- Remaining work: finish translations, refine wording from reading feedback,
-  then integrate and verify the static reader in the Hugo blog.
+- Refine wording from reading feedback; deploy using a dedicated Hugo layout.
 
 Coverage changes as batches finish. Use `python3 scripts/translations.py status`
 for live ledger totals; the reader displays published coverage.
@@ -64,7 +62,7 @@ clear bookmark/context IDs with a notice while retaining saved words.
 
 ```text
 Frozen source -> versioned SQLite ledger -> translation requests/responses
-             -> validated drafts -> static book.json -> browser reader
+             -> validated drafts -> static manifest + chapter JSON -> browser reader
 ```
 
 1. **Preserve the source.** Retain the original edition and attribution. Extract
@@ -149,8 +147,14 @@ logged links only: it neither starts a server nor changes its port.
 Without `--publish`, export saved drafts yourself:
 
 ```sh
-python3 scripts/translations.py export --include-drafts
+python3 scripts/translations.py export --include-drafts --chapters-dir public/data
 ```
+
+The browser fetches a small manifest and the selected chapter, not the full-book
+export. Chapters load on demand and stay cached in memory. Saved vocabulary
+contexts load when Mes mots opens; resume fetches the saved chapter. Immutable
+release directories preserve cached-manifest consistency, including after wording
+revisions. Automatic `--publish` updates both exports.
 
 Copilot calls consume your allowance/credits. Logs show recorded credits and
 their USD equivalent, not a claim about additional account charges. Each model
@@ -216,6 +220,22 @@ Supporting multiple books will also require book identity in exports and browser
 state, plus generalized labels/importers. The current importer, branding, and
 workflow are still tailored to Les Trois Mousquetaires; we are not building that
 multi-book infrastructure yet.
+
+## Hugo deployment
+
+```sh
+python3 scripts/translations.py export --include-drafts --chapters-dir public/data
+python3 scripts/sync_hugo.py
+```
+
+The sync command targets the sibling `jongarrison.github.io` repository (override
+with `--blog PATH`). It generates a standalone `french-reader` layout from our
+HTML and copies only runtime assets, source attribution, manifest, and chapter
+files into an immutable build directory under Hugo `static/french-reader/`.
+It does not copy the full-book export, demo data, ledger, or model logs.
+Commit that generated layout, static directory, and the blog content entry,
+then use the blog's existing Pages workflow. Keep previous build directories
+available so cached pages can still fetch their modules and data.
 
 ## Code and checks
 

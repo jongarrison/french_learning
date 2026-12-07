@@ -2,6 +2,14 @@
 
 Date: 2026-12-06
 
+Implementation update: chapter exports, lazy loading, retry/race handling,
+Back/Forward navigation, complete-coverage copy, and a standalone Hugo layout
+are implemented. `scripts/sync_hugo.py` generates versioned public assets and
+the layout in the sibling blog repository. Local tests and a Hugo build pass;
+browser checks cover saved context/resume, mobile layout, failed-load retry,
+and stale navigation responses. The checklist below records the design and
+release verification requirements.
+
 ## Proposed destination and theme
 
 Publish in the Hugo repository at `/Users/jon/work/jongarrison.github.io`, as a

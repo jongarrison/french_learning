@@ -1,5 +1,5 @@
 import { COOKIE_NAME, addWord, emptyState, encodeState, fitsCookie, normalizeWord, parseState, restoreEdition } from './reader-state.mjs';
-import { findPosition, validatePreparedBook } from './reader-book.mjs';
+import { chapterForPosition, createChapterStore, findPosition, validateManifest } from './reader-book.mjs';
 
 const reader = document.querySelector('#reader');
 const notice = document.querySelector('#notice');
@@ -14,6 +14,10 @@ let noticeTimer;
 let scrollTimer;
 let readingInteraction = false;
 let scrollWarningShown = false;
+let bookStore;
+let navigationRequest = 0;
+let requestedChapter;
+let vocabularyRequest = 0;
 
 function announce(message) {
   clearTimeout(noticeTimer);
@@ -52,10 +56,13 @@ function wordParts(text) {
 
 function updateBookmark() {
   const saved = findPosition(chapters, state.position);
-  document.querySelector('#resume').hidden = !saved;
-  if (saved) {
-    document.querySelector('#resume-label').textContent = saved.chapter.label;
-    document.querySelector('#resume-preview').textContent = `${saved.paragraph.sentences.map(s => s.fr).join(' ').slice(0, 130)}…`;
+  const chapter = saved?.chapter ?? chapterForPosition(chapters, state.position);
+  document.querySelector('#resume').hidden = !chapter;
+  if (chapter) {
+    document.querySelector('#resume-label').textContent = chapter.label;
+    document.querySelector('#resume-preview').textContent = saved
+      ? `${saved.paragraph.sentences.map(s => s.fr).join(' ').slice(0, 130)}…`
+      : 'Open your saved chapter to return to this passage.';
   }
   for (const section of reader.children) {
     section.classList.toggle('bookmark-target', section.id === saved?.paragraph.id);
@@ -108,9 +115,9 @@ function updateSavedWords() {
       returnButton.type = 'button';
       returnButton.className = 'text-button';
       returnButton.textContent = `${location.chapter.label} · Revoir dans le livre →`;
-      returnButton.addEventListener('click', () => {
+      returnButton.addEventListener('click', async () => {
         toggleVocabulary(false);
-        showChapter(location.chapter.id);
+        if (!await showChapter(location.chapter.id)) return;
         if (occurrence.en) openSentence(unitId, true, true);
         else {
           savePosition(location.paragraph.id);
@@ -145,7 +152,7 @@ function updateSavedWords() {
       missing.className = 'muted';
       missing.lang = 'en';
       missing.textContent = unitId
-        ? 'The original passage is unavailable in this edition. Your word is still saved.'
+        ? 'Open Mes mots to load this saved context. If unavailable, your word is still saved.'
         : 'This word was saved without context, or belongs to an older edition. Save it from a highlighted sentence to attach context.';
       item.append(missing);
     }
@@ -269,9 +276,35 @@ function focusPassage(id) {
   target.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-function showChapter(id, scroll = false) {
-  currentChapter = chapters.find(chapter => chapter.id === id);
-  if (!currentChapter) throw new Error('The selected chapter does not exist.');
+async function showChapter(id, scroll = false, historyMode = 'push') {
+  const request = ++navigationRequest;
+  requestedChapter = id;
+  const status = document.querySelector('#load-status');
+  const retry = document.querySelector('#retry-load');
+  readingInteraction = false;
+  clearTimeout(scrollTimer);
+  reader.inert = true;
+  status.hidden = false;
+  status.textContent = 'Chargement du chapitre…';
+  retry.hidden = true;
+  if (historyMode === 'replace') history.replaceState(null, '', `#${id}`);
+  else if (historyMode === 'push' && location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+  let loaded;
+  try {
+    loaded = await bookStore.load(id);
+  } catch (error) {
+    console.error('Could not load chapter:', error);
+    if (request === navigationRequest) {
+      status.textContent = `${error.message} Retry or choose another chapter.`;
+      retry.hidden = false;
+      document.querySelector('#chapter-select').value = currentChapter?.id ?? id;
+    }
+    return false;
+  }
+  if (request !== navigationRequest) return false;
+  currentChapter = loaded;
+  reader.inert = false;
+  status.hidden = true;
   activeId = null;
   readingInteraction = false;
   clearTimeout(scrollTimer);
@@ -283,25 +316,29 @@ function showChapter(id, scroll = false) {
   const translatedCount = currentChapter.paragraphs.flatMap(p => p.sentences).filter(s => s.en).length;
   document.querySelector('#translation-badge').textContent = translatedCount ? `${translatedCount} aides en anglais` : 'Texte français';
   document.querySelector('#context').textContent = translatedCount
-    ? 'Underlined sentences have English help. Other passages are French-only until their translations are prepared.'
+    ? 'Tap an underlined sentence for learning-focused English help.'
     : 'This chapter is available in full French. English help has not been prepared yet.';
   document.querySelector('#sample-button').hidden = !translatedCount;
   for (const selector of ['#previous-chapter', '#previous-bottom']) document.querySelector(selector).disabled = index === 0;
   for (const selector of ['#next-chapter', '#next-bottom']) document.querySelector(selector).disabled = index === chapters.length - 1;
   renderReader();
-  history.replaceState(null, '', `#${id}`);
   if (scroll) {
     const heading = document.querySelector('#excerpt-title');
     heading.focus({ preventScroll: true });
     document.querySelector('.chapter-navigation').scrollIntoView({ block: 'start', behavior: 'instant' });
   }
+  return true;
 }
 
-function resumeReading() {
+async function resumeReading() {
+  const chapter = chapterForPosition(chapters, state.position);
+  if (!chapter || !await showChapter(chapter.id)) return;
   const saved = findPosition(chapters, state.position);
-  if (!saved) return;
+  if (!saved) {
+    announce('Your saved passage could not be found in this chapter.');
+    return;
+  }
   const position = state.position;
-  showChapter(saved.chapter.id);
   focusPassage(document.getElementById(position) ? position : saved.paragraph.id);
 }
 
@@ -316,10 +353,21 @@ function saveVisiblePosition() {
   if (visible) savePosition(visible.id, true);
 }
 
-function toggleVocabulary(open) {
+async function toggleVocabulary(open) {
+  const request = ++vocabularyRequest;
   vocabulary.hidden = !open;
   vocabularyToggle.setAttribute('aria-expanded', String(open));
-  if (open) document.querySelector('#vocabulary-close').focus({ preventScroll: true });
+  if (open) {
+    document.querySelector('#vocabulary-close').focus({ preventScroll: true });
+    const ids = [...new Set(state.words.map(entry => chapterForPosition(chapters, entry.unitId)?.id).filter(Boolean))];
+    try {
+      await Promise.all(ids.map(id => bookStore.load(id)));
+    } catch (error) {
+      console.error('Could not load saved vocabulary context:', error);
+      announce(`${error.message} Close and reopen Mes mots to retry.`);
+    }
+    if (request === vocabularyRequest) updateSavedWords();
+  }
   else vocabularyToggle.focus({ preventScroll: true });
 }
 
@@ -332,8 +380,10 @@ async function loadText(path) {
 async function initialize() {
   try {
     cookiePath = new URL('./', location.href).pathname;
-    const prepared = validatePreparedBook(JSON.parse(await loadText('./data/book.json')));
-    chapters = prepared.chapters;
+    const manifestUrl = new URL('./data/manifest.json', import.meta.url);
+    const prepared = validateManifest(JSON.parse(await loadText('./data/manifest.json')));
+    bookStore = createChapterStore(prepared, manifestUrl);
+    chapters = bookStore.chapters;
     const saved = readCookie();
     let restoredFromCookie = false;
     if (saved) {
@@ -370,17 +420,22 @@ async function initialize() {
       openSentence(sentence.id, true, true);
     });
     document.querySelector('#resume-button').addEventListener('click', resumeReading);
-    const translatedCount = chapters.flatMap(c => c.paragraphs).flatMap(p => p.sentences).filter(s => s.en).length;
-    document.querySelector('#translation-coverage').textContent = `The complete French novel is here. English help is a work in progress: ${translatedCount} translated units available.`;
+    const translatedCount = chapters.reduce((sum, chapter) => sum + chapter.translated_count, 0);
+    const unitCount = chapters.reduce((sum, chapter) => sum + chapter.unit_count, 0);
+    document.querySelector('#translation-coverage').textContent = `The complete French novel is here. English help: ${translatedCount} of ${unitCount} units published.`;
     document.querySelector('#translation-note').textContent = prepared.translation_policy === 'drafts-included'
-      ? 'Learning-focused translations; this prototype includes drafts that have not all received linguistic review.'
+      ? 'Learning-focused English drafts, not an independently reviewed English edition.'
       : 'Only translations marked reviewed in the local preparation workflow are published.';
     const initialChapter = chapters.find(chapter => chapter.id === location.hash.slice(1))?.id ?? 'ch01';
-    showChapter(initialChapter);
-    document.querySelector('#load-status').hidden = true;
+    document.querySelector('#retry-load').addEventListener('click', () => showChapter(requestedChapter, true, 'none'));
+    window.addEventListener('hashchange', () => {
+      const id = chapters.find(chapter => chapter.id === location.hash.slice(1))?.id ?? 'ch01';
+      showChapter(id, true, 'none');
+    });
+    await showChapter(initialChapter, false, 'replace');
     document.querySelector('#excerpt-footer').hidden = false;
     document.querySelector('.chapter-bottom').hidden = false;
-    if (state.position && !findPosition(chapters, state.position)) announce('Your previous place could not be found in this edition. Your saved words are still available.');
+    if (state.position && !chapterForPosition(chapters, state.position)) announce('Your previous place could not be found in this edition. Your saved words are still available.');
     vocabularyToggle.addEventListener('click', () => toggleVocabulary(vocabulary.hidden));
     document.querySelector('#vocabulary-close').addEventListener('click', () => toggleVocabulary(false));
     document.addEventListener('keydown', event => {
@@ -406,7 +461,7 @@ async function initialize() {
     console.error('Could not initialize reader:', error);
     document.querySelector('#load-status').textContent = `${error.message} The complete French source is available using the link below.`;
     const source = document.createElement('a');
-    source.href = './les_trois_mousquetaires.html';
+    source.href = new URL('./les_trois_mousquetaires.html', import.meta.url).href;
     source.textContent = 'Read the complete French source';
     reader.replaceChildren(source);
   }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { addWord, emptyState, encodeState, fitsCookie, parseState, restoreEdition, validateBook } from '../public/reader-state.mjs';
-import { findPosition, validatePreparedBook } from '../public/reader-book.mjs';
+import { chapterForPosition, createChapterStore, findPosition, validateManifest, validatePreparedBook } from '../public/reader-book.mjs';
 
 test('reading position and accented vocabulary survive cookie encoding', () => {
   const state = {
@@ -126,4 +126,53 @@ test('sample covers exact source paragraphs, without splitting French abbreviati
   const repeated = structuredClone(book);
   repeated.paragraphs[1].sentences[0].id = repeated.paragraphs[0].sentences[0].id;
   assert.throws(() => validateBook(repeated), /unique ID/);
+});
+
+test('chapter export preserves all bilingual content and loads only requested chapters', async () => {
+  const base = new URL('../public/data/manifest.json', import.meta.url);
+  const manifest = validateManifest(JSON.parse(await readFile(base, 'utf8')));
+  const whole = JSON.parse(await readFile(new URL('book.json', base), 'utf8'));
+  const calls = [];
+  const store = createChapterStore(manifest, base, async url => {
+    calls.push(url.href);
+    return { ok: true, json: async () => JSON.parse(await readFile(url, 'utf8')) };
+  });
+  assert.equal(calls.length, 0);
+  const [first, same] = await Promise.all([store.load('ch01'), store.load('ch01')]);
+  assert.strictEqual(first, same);
+  assert.equal(calls.length, 1);
+  assert.equal(chapterForPosition(store.chapters, 'epilogue-p001-s01').id, 'epilogue');
+  assert.equal(findPosition(store.chapters, 'epilogue-p001'), null);
+  await store.load('ch01');
+  assert.equal(calls.length, 1);
+  for (const chapter of whole.chapters) {
+    const loaded = await store.load(chapter.id);
+    assert.deepEqual(loaded.paragraphs, chapter.paragraphs);
+  }
+  assert.equal(calls.length, 69);
+});
+
+test('failed or mismatched chapter fetches are rejected and retryable', async () => {
+  const base = new URL('../public/data/manifest.json', import.meta.url);
+  const manifest = validateManifest(JSON.parse(await readFile(base, 'utf8')));
+  let mode = 'http';
+  const store = createChapterStore(manifest, base, async url => ({
+    ok: mode !== 'http', status: 503,
+    json: async () => {
+      const payload = JSON.parse(await readFile(url, 'utf8'));
+      if (mode === 'release') payload.release = 'a'.repeat(64);
+      if (mode === 'duplicate') payload.chapter.paragraphs[0].sentences.push(payload.chapter.paragraphs[0].sentences[0]);
+      return payload;
+    },
+  }));
+  await assert.rejects(store.load('ch01'), /HTTP 503/);
+  mode = 'release';
+  await assert.rejects(store.load('ch01'), /manifest/);
+  mode = 'duplicate';
+  await assert.rejects(store.load('ch01'), /invalid translation unit/);
+  mode = 'valid';
+  assert.equal((await store.load('ch01')).id, 'ch01');
+  const invalid = structuredClone(manifest);
+  invalid.chapters[0].url = '../elsewhere.json';
+  assert.throws(() => validateManifest(invalid), /invalid metadata/);
 });

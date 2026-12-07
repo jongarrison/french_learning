@@ -397,8 +397,9 @@ def initialize(db, source, seed, new_version=False):
     return {"edition": edition, "chapters": len(chapters), "paragraphs": sum(len(c["paragraphs"]) for c in chapters), "seeded": seeded, "carried": carried}
 
 
-def write_json(path, value, replace=False):
-    data = json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+def write_json(path, value, replace=False, compact=False):
+    data = json.dumps(value, ensure_ascii=False, indent=None if compact else 2,
+                      separators=(",", ":") if compact else None, sort_keys=True) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and not replace:
         if path.read_text(encoding="utf-8") == data or read_json(path) == value:
@@ -638,6 +639,27 @@ def parse_json(text, strict=True):
     return json.loads(text, object_pairs_hook=unique_keys, strict=strict)
 
 
+def export_chapters(book, directory):
+    release = digest(book)
+    chapters = []
+    for chapter in book["chapters"]:
+        units = [unit for paragraph in chapter["paragraphs"] for unit in paragraph["sentences"]]
+        url = f"chapters/{release}/{chapter['id']}.json"
+        write_json(directory / url, {
+            "format_version": 1, "source_version": book["source_version"],
+            "release": release, "chapter": chapter,
+        }, compact=True)
+        chapters.append({
+            "id": chapter["id"], "label": chapter["label"], "title": chapter["title"],
+            "url": url, "paragraph_count": len(chapter["paragraphs"]),
+            "unit_count": len(units), "translated_count": sum(unit["en"] is not None for unit in units),
+        })
+    manifest = {key: value for key, value in book.items() if key != "chapters"}
+    manifest.update({"release": release, "chapters": chapters})
+    write_json(directory / "manifest.json", manifest, replace=True, compact=True)
+    return manifest
+
+
 def read_json(path):
     return parse_json(path.read_text(encoding="utf-8"))
 
@@ -674,6 +696,7 @@ def main(argv=None):
     export = commands.add_parser("export", help="Atomically publish validated static content, reviewed-only by default.")
     export.add_argument("--out", type=Path, default=PUBLIC / "data/book.json")
     export.add_argument("--include-drafts", action="store_true")
+    export.add_argument("--chapters-dir", type=Path, help="Also publish a manifest and immutable chapter files here.")
     args = parser.parse_args(argv)
     db = None
     try:
@@ -711,6 +734,8 @@ def main(argv=None):
                 raise WorkflowError("Static exports must be .json files distinct from the ledger.")
             book = export_book(db, args.include_drafts)
             write_json(args.out, book, replace=True)
+            if args.chapters_dir:
+                export_chapters(book, args.chapters_dir)
             result = {"export": str(args.out), "edition": book["source_version"], "policy": book["translation_policy"]}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

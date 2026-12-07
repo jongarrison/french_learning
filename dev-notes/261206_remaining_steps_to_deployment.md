@@ -7,8 +7,12 @@ Back/Forward navigation, complete-coverage copy, and a standalone Hugo layout
 are implemented. `scripts/sync_hugo.py` generates versioned public assets and
 the layout in the sibling blog repository. Local tests and a Hugo build pass;
 browser checks cover saved context/resume, mobile layout, failed-load retry,
-and stale navigation responses. The checklist below records the design and
-release verification requirements.
+and stale navigation responses. Published and verified on 2026-12-06 at
+<https://jongarrison.github.io/blogs/les-trois-mousquetaires/>.
+All 45 automated tests pass. Production checks confirmed gzip JSON delivery,
+JavaScript module MIME types, first/middle/last chapter loading, HTTPS cookie
+persistence, resume after reload, and no full-book fetch. The checklist below
+records the design and release verification requirements for future updates.
 
 ## Proposed destination and theme
 

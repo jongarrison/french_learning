@@ -85,8 +85,6 @@ button:disabled { opacity: .4; cursor: default; }
 .saved-context-english { font: .95rem/1.7 Georgia, serif; background: #e9eee2; border-left: 2px solid #78917a; padding: 12px 15px; margin: 0; }
 #empty-vocabulary { font-size: .85rem; line-height: 1.7; }
 .excerpt-footer { text-align: center; border-top: 1px solid var(--line); padding: 25px 12px 45px; font-size: .8rem; line-height: 1.8; }
-.excerpt-footer h3 { font-size: 1.6rem; margin-bottom: 10px; }
-.end-mark { font-size: 1.6rem; color: #a78642; }
 .site-footer { max-width: 780px; margin: auto; padding: 10px 34px 35px; text-align: center; font-size: .68rem; line-height: 1.8; color: var(--muted); }
 .notice { position: fixed; z-index: 5; bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 15px 22px; margin: 0; background: #203d35; color: #fffdf5; border-radius: 8px; box-shadow: 0 4px 22px #203d3526; font-size: .85rem; line-height: 1.5; }
 .no-script { padding: 25px; text-align: center; }

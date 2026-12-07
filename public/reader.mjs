@@ -420,12 +420,6 @@ async function initialize() {
       openSentence(sentence.id, true, true);
     });
     document.querySelector('#resume-button').addEventListener('click', resumeReading);
-    const translatedCount = chapters.reduce((sum, chapter) => sum + chapter.translated_count, 0);
-    const unitCount = chapters.reduce((sum, chapter) => sum + chapter.unit_count, 0);
-    document.querySelector('#translation-coverage').textContent = `The complete French novel is here. English help: ${translatedCount} of ${unitCount} units published.`;
-    document.querySelector('#translation-note').textContent = prepared.translation_policy === 'drafts-included'
-      ? 'Learning-focused English drafts, not an independently reviewed English edition.'
-      : 'Only translations marked reviewed in the local preparation workflow are published.';
     const initialChapter = chapters.find(chapter => chapter.id === location.hash.slice(1))?.id ?? 'ch01';
     document.querySelector('#retry-load').addEventListener('click', () => showChapter(requestedChapter, true, 'none'));
     window.addEventListener('hashchange', () => {

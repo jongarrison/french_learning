@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f1e7">
+    <title>Les Trois Mousquetaires · Lire en français</title>
+    <link rel="stylesheet" href="./reader.css">
+    <script type="module" src="./reader.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="./"><span aria-hidden="true">AD</span> Les Trois Mousquetaires</a>
+      <button id="vocabulary-toggle" class="outline-button" type="button" aria-expanded="false" aria-controls="vocabulary">
+        Mes mots <span id="word-count">0</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="book-title">
+        <p class="eyebrow">Un livre, une langue, une aventure</p>
+        <h1 id="book-title" lang="fr">Les Trois<br><em>Mousquetaires</em></h1>
+        <p class="byline">Alexandre Dumas <span aria-hidden="true">/</span> 1849</p>
+        <p class="invitation">Lire en français, un peu plus loin chaque jour.</p>
+      </section>
+
+      <aside id="vocabulary" class="vocabulary" aria-labelledby="vocabulary-title" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">Au fil des pages</p><h2 id="vocabulary-title">Mes mots français</h2></div>
+          <button id="vocabulary-close" class="text-button" type="button">Fermer</button>
+        </div>
+        <p class="muted" lang="en">Your words, with the French sentence where you first saved them and its English help. Only words and sentence IDs are stored in cookies.</p>
+        <ul id="word-list"></ul>
+        <p id="empty-vocabulary" lang="en">Your collection starts with a word. Open a translation, then tap a French word to keep it.</p>
+      </aside>
+
+      <aside id="resume" class="resume" aria-label="Dernière lecture" hidden>
+        <div><p class="eyebrow">Votre marque-page</p><p id="resume-label"></p><p id="resume-preview" class="muted"></p></div>
+        <button id="resume-button" class="outline-button" type="button">Reprendre ma lecture ↓</button>
+      </aside>
+
+      <section class="reading-room" aria-labelledby="excerpt-title">
+        <nav class="chapter-navigation" aria-label="Navigation des chapitres">
+          <label for="chapter-select" class="eyebrow">Table des chapitres</label>
+          <select id="chapter-select" disabled><option>Chargement…</option></select>
+          <div class="chapter-actions">
+            <button id="previous-chapter" class="text-button" type="button" disabled>← Précédent</button>
+            <span id="chapter-progress" class="muted"></span>
+            <button id="next-chapter" class="text-button" type="button" disabled>Suivant →</button>
+          </div>
+        </nav>
+        <div class="reading-heading">
+          <p id="chapter" class="eyebrow"></p>
+          <div class="section-heading"><h2 id="excerpt-title" tabindex="-1">Ouverture du livre…</h2><span id="translation-badge" class="sample-badge"></span></div>
+          <p id="context" class="muted" lang="en"></p>
+          <button id="sample-button" class="text-button" type="button" lang="en" hidden>Go to English help in this chapter →</button>
+        </div>
+        <div class="reading-guide" lang="en">
+          <span><b>01</b> Underlined sentences have English help.</span>
+          <span><b>02</b> Tap a word in the highlighted French to keep it.</span>
+          <span><b>03</b> Your place is saved as you scroll. Chapter browsing alone won’t move your bookmark.</span>
+        </div>
+        <p id="load-status" role="status">Chargement du roman…</p>
+        <article id="reader" lang="fr" aria-label="Texte du chapitre"></article>
+        <nav class="chapter-bottom" aria-label="Suite de la lecture" hidden>
+          <button id="previous-bottom" class="outline-button" type="button">← Chapitre précédent</button>
+          <button id="next-bottom" class="outline-button" type="button">Chapitre suivant →</button>
+        </nav>
+        <footer id="excerpt-footer" class="excerpt-footer" hidden>
+          <span class="end-mark" aria-hidden="true">✦</span>
+          <h3>Un peu plus loin, un mot de plus.</h3>
+          <p id="translation-coverage" lang="en"></p>
+          <p id="translation-note" class="muted" lang="en"></p>
+          <a href="./les_trois_mousquetaires.html">Voir l’édition source →</a>
+        </footer>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Texte français : <a href="https://fr.wikisource.org/wiki/Les_Trois_Mousquetaires/Texte_entier">Wikisource, édition de 1849</a>.</p>
+      <p lang="en">No account. No translation requests. Your place and words stay in this browser’s cookies for up to a year; clearing cookies removes them.</p>
+    </footer>
+    <p id="notice" class="notice" role="status" aria-live="polite" lang="en" hidden></p>
+    <noscript><p class="no-script" lang="en">This interactive reader needs JavaScript. You can still <a href="./les_trois_mousquetaires.html">read the complete French text</a>.</p></noscript>
+  </body>
+</html>

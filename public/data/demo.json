@@ -1,0 +1,114 @@
+{
+  "id": "ch01-letter-v1",
+  "title": "A letter changes everything",
+  "chapter": "Chapter I · The three gifts of M. d’Artagnan the elder",
+  "context": "After a quarrel at an inn, the innkeeper tells a mysterious stranger about the young d’Artagnan—and a letter in his pocket.",
+  "translationStyle": "Learning-focused draft: close to the French wording, while preserving the meaning of idioms. Not yet independently reviewed.",
+  "paragraphs": [
+    {
+      "id": "ch01-p045",
+      "sentences": [
+        {
+          "id": "ch01-p045-s01",
+          "fr": "— Alors, dit froidement l’inconnu, c’est quelque prince du sang déguisé.",
+          "en": "“Then,” said the stranger coldly, “he is some prince of royal blood in disguise.”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p046",
+      "sentences": [
+        {
+          "id": "ch01-p046-s01",
+          "fr": "— Je vous dis cela, mon gentilhomme, reprit l’hôte, afin que, si besoin est, vous vous teniez sur vos gardes.",
+          "en": "“I tell you this, my good gentleman,” the innkeeper continued, “so that, if need be, you may be on your guard.”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p047",
+      "sentences": [
+        {
+          "id": "ch01-p047-s01",
+          "fr": "— Et il n’a nommé personne dans sa colère ?",
+          "en": "“And he named no one in his anger?”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p048",
+      "sentences": [
+        {
+          "id": "ch01-p048-s01",
+          "fr": "— Si fait, il frappait sur sa poche, et il disait : — Nous verrons ce que M. de Tréville pensera de cette insulte faite à son protégé.",
+          "en": "“Indeed he did; he was striking his pocket, and he was saying: ‘We shall see what Monsieur de Tréville thinks of this insult to his protégé.’”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p049",
+      "sentences": [
+        {
+          "id": "ch01-p049-s01",
+          "fr": "— M. de Tréville, dit l’inconnu en devenant attentif ; il frappait sur sa poche en prononçant le nom de M. de Tréville !…",
+          "en": "“Monsieur de Tréville,” said the stranger, becoming attentive; “he was striking his pocket as he spoke Monsieur de Tréville’s name!…”"
+        },
+        {
+          "id": "ch01-p049-s02",
+          "fr": "Voyons, mon cher hôte, pendant que votre jeune homme était évanoui, vous n’avez pas été, j’en suis bien sûr, sans regarder aussi dans cette poche-là.",
+          "en": "“Come now, my dear innkeeper, while your young man was unconscious, you surely did not fail to look in that pocket too.”"
+        },
+        {
+          "id": "ch01-p049-s03",
+          "fr": "Qu’y avait-il ?",
+          "en": "“What was in it?”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p050",
+      "sentences": [
+        {
+          "id": "ch01-p050-s01",
+          "fr": "— Une lettre adressée à M. de Tréville, capitaine des mousquetaires.",
+          "en": "“A letter addressed to Monsieur de Tréville, captain of the musketeers.”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p051",
+      "sentences": [
+        {
+          "id": "ch01-p051-s01",
+          "fr": "— En vérité ?",
+          "en": "“Really?”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p052",
+      "sentences": [
+        {
+          "id": "ch01-p052-s01",
+          "fr": "— C’est comme j’ai l’honneur de vous le dire, Excellence.",
+          "en": "“It is just as I have the honour of telling you, Your Excellency.”"
+        }
+      ]
+    },
+    {
+      "id": "ch01-p053",
+      "sentences": [
+        {
+          "id": "ch01-p053-s01",
+          "fr": "L’hôte, qui n’était pas doué d’une grande perspicacité, ne remarqua point l’expression que ses paroles avaient donnée à la physionomie de l’inconnu.",
+          "en": "The innkeeper, who was not gifted with great perceptiveness, did not notice the expression his words had brought to the stranger’s face."
+        },
+        {
+          "id": "ch01-p053-s02",
+          "fr": "Celui-ci quitta le rebord de la croisée sur lequel il était toujours resté appuyé du bout du coude, et fronça le sourcil en homme inquiet.",
+          "en": "The latter moved away from the window ledge, on which he had remained leaning on the tip of his elbow, and furrowed his brow like a worried man."
+        }
+      ]
+    }
+  ]
+}

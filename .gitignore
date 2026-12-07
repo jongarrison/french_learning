@@ -1,0 +1,15 @@
+# misc
+.DS_Store
+
+# debug
+npm-debug.log*
+
+# local env files
+.env*.local
+.env
+
+# Local translation ledger, requests, responses, and Python caches
+/translation-work/
+__pycache__/
+*.pyc
+node_modules

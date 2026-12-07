@@ -18,7 +18,9 @@ a { color: inherit; text-underline-offset: .2em; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #347a72; outline-offset: 4px; }
 .site-header { max-width: 1240px; margin: auto; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }
 .wordmark { text-decoration: none; font-size: .85rem; font-weight: 650; letter-spacing: -.02em; }
-.wordmark span { font-family: Georgia, serif; font-size: 1.15rem; margin-right: 14px; }
+.header-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.site-home { display: flex; flex-shrink: 0; }
+.site-home img { display: block; }
 .outline-button { background: transparent; border: 1px solid #839286; border-radius: 30px; padding: 10px 17px; white-space: nowrap; }
 #word-count { display: inline-block; min-width: 23px; margin-left: 8px; padding: 2px 6px; border-radius: 15px; background: #e0e5d7; font-size: .75rem; }
 main { max-width: 780px; margin: auto; padding: 0 34px; }
@@ -91,7 +93,6 @@ button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 540px) {
   .site-header { padding: 18px; }
   .wordmark { max-width: 165px; }
-  .wordmark span { display: block; margin-bottom: 4px; }
   main { padding: 0 22px; }
   .intro { padding: 39px 0 32px; }
   .section-heading { flex-wrap: wrap; gap: 5px; }

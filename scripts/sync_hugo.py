@@ -38,6 +38,9 @@ def sync(blog):
         'href="./reader.css"': f'href="{{{{ "{namespace}reader.css" | relURL }}}}"',
         'src="./reader.mjs"': f'src="{{{{ "{namespace}reader.mjs" | relURL }}}}"',
         'href="./"': 'href="{{ .RelPermalink }}"',
+        'href="https://jongarrison.github.io/"': 'href="{{ "/" | relURL }}"',
+        'src="https://jongarrison.github.io/images/led_jg.svg"':
+            'src="{{ .Site.Params.favicon | relURL }}"',
         'href="./les_trois_mousquetaires.html"':
             f'href="{{{{ "{namespace}les_trois_mousquetaires.html" | relURL }}}}"',
         '<footer class="site-footer">':
